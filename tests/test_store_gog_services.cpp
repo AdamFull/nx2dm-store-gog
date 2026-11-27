@@ -60,7 +60,8 @@ TEST_CASE(
   GogPlatform platform;
   GogCloudSaves saves(platform);
   CHECK_FALSE(saves.write("slot1", "data"));
-  CHECK(saves.read("slot1").empty());
+  CHECK_FALSE(saves.request_read("slot1"));
+  CHECK(saves.last_read().status == nxm::store::CloudReadStatus::None);
   CHECK_FALSE(saves.exists("slot1"));
   CHECK_FALSE(saves.remove("slot1"));
   CHECK(saves.keys().empty());

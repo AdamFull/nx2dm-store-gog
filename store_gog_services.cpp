@@ -198,21 +198,33 @@ bool GogCloudSaves::write(const nx::string_view key,
   return galaxy::api::GetError() == nullptr;
 }
 
-nx::string GogCloudSaves::read(const nx::string_view key) const {
+bool GogCloudSaves::request_read(const nx::string_view key) {
   if (!m_platform.logged_on())
-    return {};
+    return false;
   galaxy::api::IStorage *const storage = galaxy::api::Storage();
-  const nx::string name(key);
-  const uint32_t size = storage->GetFileSize(name.c_str());
-  if (galaxy::api::GetError() != nullptr || size == 0)
-    return {};
-  nx::string out;
-  out.resize(static_cast<usize>(size));
-  const uint32_t read = storage->FileRead(name.c_str(), out.data(), size);
-  if (galaxy::api::GetError() != nullptr || read == 0)
-    return {};
-  out.resize(static_cast<usize>(read));
-  return out;
+  m_read = {.key = nx::string(key)};
+  const char *const name = m_read.key.c_str();
+  const bool exists = storage->FileExists(name);
+  if (galaxy::api::GetError() != nullptr) {
+    m_read.status = store::CloudReadStatus::Failed;
+    return true;
+  }
+  if (!exists) {
+    m_read.status = store::CloudReadStatus::Missing;
+    return true;
+  }
+  const uint32_t size = storage->GetFileSize(name);
+  bool ok = galaxy::api::GetError() == nullptr;
+  if (ok && size > 0) {
+    m_read.value.resize(static_cast<usize>(size));
+    ok = storage->FileRead(name, m_read.value.data(), size) == size &&
+         galaxy::api::GetError() == nullptr;
+  }
+  m_read.status =
+      ok ? store::CloudReadStatus::Found : store::CloudReadStatus::Failed;
+  if (!ok)
+    m_read.value = nx::string{};
+  return true;
 }
 
 bool GogCloudSaves::exists(const nx::string_view key) const {

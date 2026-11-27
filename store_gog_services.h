@@ -114,7 +114,10 @@ public:
       : m_platform(platform) {}
 
   bool write(nx::string_view key, nx::string_view value) override;
-  [[nodiscard]] nx::string read(nx::string_view key) const override;
+  bool request_read(nx::string_view key) override;
+  [[nodiscard]] const store::CloudRead &last_read() const override {
+    return m_read;
+  }
   [[nodiscard]] bool exists(nx::string_view key) const override;
   bool remove(nx::string_view key) override;
   [[nodiscard]] nx::vector<nx::string> keys() const override;
@@ -129,6 +132,7 @@ public:
 
 private:
   GogPlatform &m_platform;
+  store::CloudRead m_read;
 };
 
 class GogPresence final : public store::StorePresence {
