@@ -2,6 +2,7 @@
 
 #include "core/foundation/diagnostics/log.h"
 
+#include <limits>
 #include <utility>
 
 namespace nxm::store_gog {
@@ -17,7 +18,10 @@ const nx::log::Category log_store_gog = nx::log::category("store_gog");
   for (const char c : text) {
     if (c < '0' || c > '9')
       return false;
-    value = value * 10 + static_cast<u64>(c - '0');
+    const u64 digit = static_cast<u64>(c - '0');
+    if (value > (std::numeric_limits<u64>::max() - digit) / 10)
+      return false;
+    value = value * 10 + digit;
   }
   out = value;
   return true;
