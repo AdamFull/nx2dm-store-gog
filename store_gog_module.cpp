@@ -39,6 +39,7 @@ public:
     nxe::ModuleDescriptor out{};
     out.id = "store_gog";
     out.version = {1, 0, 0};
+    out.editing = nxe::ModuleEditing::Idle;
     out.provided_services = PROVIDED_SERVICES;
     // The vendored Galaxy SDK ships Windows only (no macOS/Linux libraries
     // in this kit) - see NxStoreGog.cmake's FATAL_ERROR on !WIN32.
