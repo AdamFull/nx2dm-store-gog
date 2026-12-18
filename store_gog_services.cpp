@@ -1,31 +1,14 @@
 #include "store_gog/store_gog_services.h"
 
 #include "core/foundation/diagnostics/log.h"
+#include "store/store_id.h"
 
-#include <limits>
 #include <utility>
 
 namespace nxm::store_gog {
 namespace {
 
 const nx::log::Category log_store_gog = nx::log::category("store_gog");
-
-[[nodiscard]] bool parse_product_id(const nx::string_view text,
-                                     galaxy::api::ProductID &out) {
-  if (text.empty())
-    return false;
-  u64 value = 0;
-  for (const char c : text) {
-    if (c < '0' || c > '9')
-      return false;
-    const u64 digit = static_cast<u64>(c - '0');
-    if (value > (std::numeric_limits<u64>::max() - digit) / 10)
-      return false;
-    value = value * 10 + digit;
-  }
-  out = value;
-  return true;
-}
 
 } // namespace
 
@@ -69,7 +52,7 @@ bool GogCore::is_owned(const nx::string_view dlc_id) const {
 
 void GogCore::check_dlc_owned(const nx::string_view dlc_id) {
   galaxy::api::ProductID product_id = 0;
-  if (!m_platform.logged_on() || !parse_product_id(dlc_id, product_id))
+  if (!m_platform.logged_on() || !nxm::store::parse_id(dlc_id, product_id))
     return;
   galaxy::api::Apps()->IsDlcOwned(
       product_id, new DlcOwnedListener(*this, nx::string(dlc_id)));
